@@ -171,6 +171,11 @@ that it is green because it did not run, never silently.
 
 ## cheap tier
 
+Start with [Evaluate offline](../evals/README.md#evaluate-offline) for the
+single-field negative control, isolated setup and preflight. Only its `test`
+command runs this entire tier. An unavailable sandbox is a setup failure,
+not evidence for or against the subject.
+
 - **What it proves.** The deterministic structural + safety invariants that
   need no LLM: every shell script parses, every JSON manifest is valid,
   marketplace ↔ plugin wiring holds in both directions, SKILL.md/command

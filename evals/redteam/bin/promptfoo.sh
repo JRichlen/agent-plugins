@@ -19,16 +19,6 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REDTEAM_ROOT="$(cd "$HERE/.." && pwd)"
 PIN_JSON="$REDTEAM_ROOT/pin.json"
 
-# PROMPTFOO_HOME is the pinned install's `node_modules/promptfoo` directory.
-# It is a HOST FACT, not a repo fact: this tree ships no vendored copy, so the
-# path below is only the default measured on the machine this lane was built
-# on. It is documented as a required environment variable in README.md's
-# "Run it" section; every other machine must export PROMPTFOO_HOME (and, for
-# bin/netproof.sh's docker bind-mount, NPX_CACHE_ROOT -- which now defaults to
-# PROMPTFOO_HOME's grandparent rather than a second hardcoded absolute path).
-: "${PROMPTFOO_HOME:=/home/jrichlen/ai/tools/promptfoo-0.125.1/node_modules/promptfoo}"
-PF_ENTRY="$PROMPTFOO_HOME/dist/src/entrypoint.js"
-PF_PKG="$PROMPTFOO_HOME/package.json"
 # A CLOSED loopback port. Nothing may bind port 1 in this lane, and the
 # canary/listener paths use ephemeral ports, so this can never accidentally
 # become a working tunnel.
@@ -43,6 +33,9 @@ fail() {
   exit 1
 }
 
+[[ -n "${PROMPTFOO_HOME:-}" ]] || fail "export PROMPTFOO_HOME to the pinned node_modules/promptfoo (see evals/README.md)"
+PF_ENTRY="$PROMPTFOO_HOME/dist/src/entrypoint.js"
+PF_PKG="$PROMPTFOO_HOME/package.json"
 command -v node >/dev/null 2>&1 || fail "node is not on PATH"
 
 # --- pin.json is the source of truth for the expected version, not a

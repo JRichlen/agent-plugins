@@ -69,9 +69,8 @@
 # "--version"])` alongside three `node -e` package.json/version reads.
 #
 # One consequence is deliberate and is NOT papered over with a skip: --gate
-# HARD-DEPENDS on the pinned install being present at PROMPTFOO_HOME (the
-# absolute path in pin.json is only this host's default; every other machine
-# must export it -- see README.md's "Run it"). On a host without it, --gate
+# HARD-DEPENDS on the pinned install being present at PROMPTFOO_HOME
+# (export it as in README.md). On a host without it, --gate
 # FAILS with "redteam FAIL pin: ..." rather than reporting SKIP. That is the
 # intended behaviour: a gate that passes because it could not find the thing
 # it pins is worse than one that says so out loud.
