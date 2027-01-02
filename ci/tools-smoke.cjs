@@ -15,6 +15,10 @@ for (const name of ['SystemRoot','COMSPEC','PATHEXT','TEMP','TMP']) {
 }
 (async () => {
   try {
+    const {globSync} = require(path.join(modules, 'glob'));
+    fs.writeFileSync(path.join(directory, 'probe.md'), 'fixture\n');
+    assert.deepEqual(globSync('*.md', {cwd:directory}), ['probe.md']);
+    fs.unlinkSync(path.join(directory, 'probe.md'));
     const run = (...args) => cp.execFileSync('git', ['-c','commit.gpgsign=false','-C',directory,...args], {env,stdio:'pipe'});
     run('init','-q');
     fs.writeFileSync(path.join(directory,'fixture.txt'),'fixture\n');
