@@ -1,0 +1,32 @@
+name: PR steward
+on:
+  schedule:
+    - cron: '27 4,16 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: pr-steward-main
+  cancel-in-progress: false
+jobs:
+  steward:
+    name: dependency review and PR triage
+    if: github.repository == 'JRichlen/agent-plugins' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      checks: read
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Check the trusted policy and triage open PRs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 -I ci/pr_steward.py --test
+          python3 -I ci/pr_steward.py --apply
