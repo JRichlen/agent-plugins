@@ -7,6 +7,8 @@ its inventory against source.
 
 ## Evaluate offline
 
+Prefer fixing a bug? Jump to [Diagnose → Verify](#diagnose-to-verify).
+
 **Try** this from the Git root with Python 3.12. No account, packages or
 network needed for the example:
 
@@ -77,6 +79,84 @@ not sandbox checks. The setup supplies PyYAML, empty profiles and an absolute
 doctor, then use a qualified runner if namespaces are denied. Never run the
 candidate unconfined. See [CI tool and profile ownership](../ci/README.md#tool-and-profile-ownership)
 for the logger fix and limits of telemetry opt-outs.
+
+## Diagnose to Verify
+
+**Try.** A shop promises free delivery on orders of $50 or more after
+discounts. A shopper spends $55, uses a $5 coupon and still pays $5 for
+delivery. Is the coupon broken?
+
+From the repo root on Linux with Python 3.12, Bash, grep, sed and GNU
+coreutils, run this offline. No account, model, pip or Node setup needed.
+
+```sh
+python3 -m evals.evaluate diagnose
+```
+
+Expect **RED → GREEN → RED again**, then a list of rejected evidence.
+Exit 0 means the checks caught the deliberate failures too. A missing tool
+or unexpected result stops the lesson; it doesn't count as finding the bug.
+The [walkthrough](diagnose.py) changes only temporary copies of this
+[nine-line shop](delivery.py). The original stays broken on purpose.
+
+**Learn.** Follow [diagnosing-bugs](../plugins/diagnosing-bugs/skills/diagnosing-bugs/SKILL.md).
+Reproduce twice. Before editing, rank explanations and name what would
+rule each out:
+
+1. The coupon gets subtracted twice. The report involves a discount, but
+   `checkout(50, 0)` still charges $5. The bug doesn't need a coupon.
+2. The rule excludes exactly $50. Both orders land there. Test the fee
+   directly: anything other than `5, 5, 0` for `49, 50, 51` rules this out.
+   Those are the observed fees. `fee(50)` alone reproduces the bug.
+3. Delivery always costs $5. Both orders paid it, but $51 is free.
+
+**Build.** Add your own case: a coupon takes an order *below* the cutoff.
+In Bash, make a scratch copy and run these examples as tests:
+
+```bash
+lab=$(mktemp -d) && cp evals/delivery.py "$lab/" && cat > "$lab/check.txt" <<'EOF'
+>>> from delivery import checkout, fee
+>>> fee(50)
+0
+>>> checkout(55, 6)
+5
+EOF
+printf 'Edit this copy: %s/delivery.py\n' "$lab"
+(cd "${lab:?}" && python3 -B -m doctest -v check.txt)
+```
+
+Only `fee(50)` should fail. In **`$lab/delivery.py`**, change `>` to `>=`
+and repeat the last command. Both should pass. Restore `>` and repeat:
+the same test must fail again. Returning zero for everyone would break
+your new test. Remove any temporary debug lines before sharing a fix.
+
+**Prove.** The command uses [verify-work](../plugins/verify-before-claim/skills/verify-work/SKILL.md)'s
+[scaffold](../plugins/verify-before-claim/skills/criteria-contract/scripts/scaffold-run.sh)
+to check the boundary, both neighbors and both checkouts. Reversing the
+comparison also makes the neighbor check fail. Only then does it pin the
+criteria and checker by hash, apply the one-character fix and run
+[reconcile](../plugins/verify-before-claim/skills/reconcile/scripts/reconcile.sh).
+Reintroducing the defect fails the boundary and checkout checks but leaves
+both neighbors green. A separate copy with edited criteria fails before grading.
+
+Reconcile checks for fresh files. The lesson also checks exact output and
+a new run ID: even the *correct* neighbor values from an earlier run are
+rejected, as are altered values with the current run ID. Run
+`python3 -m unittest -v ci.tests.test_diagnose` to test missing files too.
+This detects drift and replay in a trusted exercise, not a hostile writer.
+It isn't the full `test` gate, owner agreement or independent review. On real
+work, agree before pinning and have someone else inspect the contract and
+diff, rerun the checker and record their results and any gaps.
+
+**Would the methods help? Unmeasured.** For a future authorized comparison,
+freeze unseen bugs, clean cases, checks and failure rules first. Compare
+unaided work, a short “fix and test” instruction and the two methods together.
+Rotate order across repeated fresh sessions with the same model, tools,
+permissions, inputs and budget. Blind reviewers to the arm. Count a success
+only for a correct result, preserved neighbors, fresh evidence and a test
+that catches the reverted defect (no unnecessary fix on clean cases). Report
+successes/attempts, uncertainty, false fixes, time, rework and cost per arm;
+separate skips and setup faults. Don't use this rehearsed shop as a holdout.
 
 ## Choose the next check
 
