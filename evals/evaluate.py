@@ -106,11 +106,14 @@ def doctor():
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('command', choices=['example', 'doctor', 'test'],
-                        help='try one control, diagnose setup, or run the entire cheap gate')
+    parser.add_argument('command', choices=['example', 'diagnose', 'doctor', 'test'],
+                        help='try one control, diagnose a toy bug, check setup, or run the entire cheap gate')
     args = parser.parse_args()
     if args.command == 'example':
         return example()
+    if args.command == 'diagnose':
+        from evals.diagnose import diagnose
+        return diagnose()
     if args.command == 'doctor':
         return doctor()
     if not (ROOT / '.git').exists():
