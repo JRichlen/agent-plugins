@@ -1,7 +1,6 @@
 {
   "promptfoo": {
     "version": "0.125.1",
-    "home": "/home/jrichlen/ai/tools/promptfoo-0.125.1/node_modules/promptfoo",
     "package_json_sha256": "5a01c3551c2e8d49a8895f563760be907034008f34f49c5611522cb457bb95df",
     "dist_manifest_sha256": "147cd3977e57e3866c7c9b4d7cda6d0ba59e604231913b7e3cfeff3c925a5c16",
     "dist_manifest_algo": "sha256 over UTF-8 'dist/src/<name>  <sha256>\\n' lines, sorted by case-sensitive relative POSIX path, for every dist/src/*.js and dist/src/*.d.ts",

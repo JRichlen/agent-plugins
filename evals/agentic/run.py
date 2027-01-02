@@ -921,8 +921,7 @@ def _detect_toolchain() -> dict[str, str]:
     except (OSError, subprocess.SubprocessError):
         pass
     try:
-        pin = io.load_json(repo_root_pin := (REPO_ROOT / "evals" / "redteam" / "pin.json"))
-        home = pin.get("promptfoo", {}).get("home")
+        home = os.environ.get("PROMPTFOO_HOME")
         if home:
             pkg = io.load_json(pathlib.Path(home) / "package.json")
             version = pkg.get("version")

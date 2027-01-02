@@ -58,6 +58,13 @@ def run_verifier(spec: str, workspace: pathlib.Path, *, card_id: str) -> bool:
     try:
         verdict = json.loads(proc.stdout.strip().splitlines()[-1])
     except (json.JSONDecodeError, IndexError) as exc:
+        # T52 reports only the last line. Keep the infrastructure fault visible
+        # without forwarding a traceback or arbitrary child stderr to CI.
+        if any(line.startswith("SandboxUnavailableError:") for line in proc.stderr.splitlines()):
+            raise AssertionError(
+                f"{card_id}: sandbox unavailable (exit {proc.returncode}); check bubblewrap "
+                "(bwrap) and user namespaces with python3 -m evals.evaluate doctor"
+            ) from exc
         raise AssertionError(f"{spec} on {workspace}: stdout was not a JSON verdict: {proc.stdout!r}") from exc
     passed = bool(verdict.get("passed"))
     expected_exit = 0 if passed else 1

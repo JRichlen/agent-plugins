@@ -62,7 +62,8 @@ python3 ci/check_paid_scheduling.py --self-test
 bash evals/cheap/run.sh
 ```
 
-The first two commands need Python, Git and Bash and make no model calls. The
+The first two commands need Python with [PyYAML](tools/candidate-requirements.txt),
+Git and Bash and make no model calls. See [local setup](../evals/README.md#evaluate-offline). The
 full cheap tier also needs the sandbox/toolchain described in
 [testing](../docs/testing.md#cheap-tier). Windows source tests do not qualify
 Linux sandbox behavior. Fix a source regression rather than weakening a gate;
