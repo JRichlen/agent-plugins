@@ -1124,6 +1124,8 @@ eval-dir: evals/paid
 eval-dir: evals/redteam
 eval-dir: evals/routing
 eval-dir: evals/templates
+workflow: pr-steward.yml
+job: dependency review and PR triage
 job: acceptance contract scale (lifecycle stress)
 job: agent-compiler scale (kernel stress)
 job: behavioral tier (promptfoo)
